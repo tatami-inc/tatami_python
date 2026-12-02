@@ -51,12 +51,12 @@ jobs:
     - name: Turn off parallelization flags
       if: ${{ matrix.parallel== 'serial' }}
       run: |
-        cat tests/lib/CMakeLists.txt | grep -v "TEST_CUSTOM_PARALLEL" > .tmp
+        cat tests/CMakeLists.txt | grep -v "TEST_CUSTOM_PARALLEL" > .tmp
         cat .tmp
-        mv .tmp tests/lib/CMakeLists.txt
+        mv .tmp tests/CMakeLists.txt
 
     - name: Install package
-      run: python3 -m pip install .[testing]
+      run: python3 -m pip install --group test .
       working-directory: tests
 
     - name: Run the tests

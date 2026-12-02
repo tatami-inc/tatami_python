@@ -1,24 +1,25 @@
 [build-system]
-# AVOID CHANGING REQUIRES: IT WILL BE UPDATED BY PYSCAFFOLD!
-requires = ["setuptools>=46.1.0", "setuptools_scm[toml]>=5", "wheel", "pybind11"]
-build-backend = "setuptools.build_meta"
+requires = ["scikit-build-core", "pybind11"]
+build-backend = "scikit_build_core.build"
 
-[tool.setuptools_scm]
-# For smarter version schemes and other configuration options,
-# check out https://github.com/pypa/setuptools_scm
-version_scheme = "no-guess-dev"
+[project]
+name = "tatami_python_test"
+version = "0.1.0"
+description = "Test package for linking to tatami_python"
+authors = [{ name = "Aaron Lun", email = "infinite.monkeys.with.keyboards@gmail.com" }]
+license = "MIT"
+license-files = ["LICENSE.txt"]
+readme = "README.md"
+dependencies = [
+    "numpy",
+    "delayedarray"
+]
 
-[tool.ruff]
-line-length = 120
-src = ["src"]
-exclude = ["tests", "*cpp*"]
-extend-ignore = ["F821"]
+[dependency-groups]
+test = ["pytest"]
 
-[tool.ruff.pydocstyle]
-convention = "google"
-
-[tool.ruff.per-file-ignores]
-"__init__.py" = ["E402", "F401"]
-
-[tool.black]
-force-exclude = "__init__.py|cpphelpers|cpp"
+[project.urls]
+Homepage = "https://github.com/tatami-inc/tatami_python"
+Documentation = "https://tatami-inc.github.io/tatami_python"
+Repository = "https://github.com/tatami-inc/tatami_python"
+Issues = "https://github.com/tatami-inc/tatami_python/issues"
