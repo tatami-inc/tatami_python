@@ -78,9 +78,9 @@ auto create_extractor(
     opt.sparse_extract_value = needs_value;
     opt.sparse_extract_index = needs_index;
     if constexpr(oracle_) {
-        return tatami::new_extractor<sparse_, oracle_>(mat, row, create_oracle(idx), opt);
+        return tatami::make_Extractor<sparse_, oracle_>(mat, row, create_oracle(idx), opt);
     } else {
-        return tatami::new_extractor<sparse_, oracle_>(mat, row, false, opt);
+        return tatami::make_Extractor<sparse_, oracle_>(mat, row, false, opt);
     }
 }
 
@@ -137,9 +137,9 @@ auto create_extractor(
     opt.sparse_extract_value = needs_value;
     opt.sparse_extract_index = needs_index;
     if constexpr(oracle_) {
-        return tatami::new_extractor<sparse_, oracle_>(mat, row, create_oracle(idx), first, len, opt);
+        return tatami::make_Extractor<sparse_, oracle_>(mat, row, create_oracle(idx), first, len, opt);
     } else {
-        return tatami::new_extractor<sparse_, oracle_>(mat, row, false, first, len, opt);
+        return tatami::make_Extractor<sparse_, oracle_>(mat, row, false, first, len, opt);
     }
 }
 
@@ -201,12 +201,12 @@ auto create_extractor(
     opt.sparse_extract_index = needs_index;
 
     auto sptr = static_cast<const std::int32_t*>(subset.request().ptr);
-    auto subs = std::make_shared<std::vector<std::int32_t> >(sptr, sptr + subset.size());
+    auto subs = std::make_shared<const std::vector<std::int32_t> >(sptr, sptr + subset.size());
 
     if constexpr(oracle_) {
-        return tatami::new_extractor<sparse_, oracle_>(mat, row, create_oracle(idx), std::move(subs), opt);
+        return tatami::make_Extractor<sparse_, oracle_>(mat, row, create_oracle(idx), std::move(subs), opt);
     } else {
-        return tatami::new_extractor<sparse_, oracle_>(mat, row, false, std::move(subs), opt);
+        return tatami::make_Extractor<sparse_, oracle_>(mat, row, false, std::move(subs), opt);
     }
 }
 
@@ -490,9 +490,9 @@ pybind11::array_t<double> dense_sums(
     ) -> void {
         auto ext = [&]() {
             if constexpr(oracle_) {
-                return tatami::new_extractor<false, oracle_>(*ptr, row, std::make_shared<tatami::ConsecutiveOracle<std::int32_t> >(start, len));
+                return tatami::make_Extractor<false, oracle_>(*ptr, row, std::make_shared<tatami::ConsecutiveOracle<std::int32_t> >(start, len), tatami::Options());
             } else {
-                return tatami::new_extractor<false, oracle_>(*ptr, row, false);
+                return tatami::make_Extractor<false, oracle_>(*ptr, row, false, tatami::Options());
             }
         }();
 
@@ -517,9 +517,9 @@ pybind11::array_t<double> dense_sums(
 #else
     auto ext = [&]() {
         if constexpr(oracle_) {
-            return tatami::new_extractor<false, oracle_>(*ptr, row, std::make_shared<tatami::ConsecutiveOracle<std::int32_t> >(0, primary));
+            return tatami::make_Extractor<false, oracle_>(*ptr, row, std::make_shared<tatami::ConsecutiveOracle<std::int32_t> >(0, primary), tatami::Options());
         } else {
-            return tatami::new_extractor<false, oracle_>(*ptr, row, false);
+            return tatami::make_Extractor<false, oracle_>(*ptr, row, false, tatami::Options());
         }
     }();
 
@@ -577,9 +577,9 @@ pybind11::array_t<double> sparse_sums(
     ) -> void {
         auto ext = [&]() {
             if constexpr(oracle_) {
-                return tatami::new_extractor<true, oracle_>(*ptr, row, std::make_shared<tatami::ConsecutiveOracle<std::int32_t> >(start, len));
+                return tatami::make_Extractor<true, oracle_>(*ptr, row, std::make_shared<tatami::ConsecutiveOracle<std::int32_t> >(start, len), tatami::Options());
             } else {
-                return tatami::new_extractor<true, oracle_>(*ptr, row, false);
+                return tatami::make_Extractor<true, oracle_>(*ptr, row, false, tatami::Options());
             }
         }();
 
@@ -605,9 +605,9 @@ pybind11::array_t<double> sparse_sums(
 #else
     auto ext = [&]() {
         if constexpr(oracle_) {
-            return tatami::new_extractor<true, oracle_>(*ptr, row, std::make_shared<tatami::ConsecutiveOracle<std::int32_t> >(0, primary));
+            return tatami::make_Extractor<true, oracle_>(*ptr, row, std::make_shared<tatami::ConsecutiveOracle<std::int32_t> >(0, primary), tatami::Options());
         } else {
-            return tatami::new_extractor<true, oracle_>(*ptr, row, false);
+            return tatami::make_Extractor<true, oracle_>(*ptr, row, false, tatami::Options());
         }
     }();
 

@@ -8,16 +8,27 @@ name: Run tests
 
 jobs:
   build:
-    name: ${{ matrix.os }}, ${{ matrix.parallel }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        parallel: [ 'serial', 'parallel' ] 
         os: [ 'ubuntu-latest', 'macos-latest' ]
+        python-version: [ 'latest', 'oldest' ]
+        parallel: [ 'serial', 'parallel' ] 
+        build-type: [ 'default' ]
+        include:
+          - os: 'ubuntu-latest'
+            python-version: 'latest'
+            parallel: 'parallel'
+            build-type: 'no-gil'
+          - os: 'macos-latest'
+            python-version: 'latest'
+            parallel: 'parallel'
+            build-type: 'no-gil'
 
+    name: ${{ matrix.os }}, ${{ matrix.python-version }} Python, ${{ matrix.parallel }}, ${{ matrix.build-type }}
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
 
     - name: Get latest CMake
       uses: lukka/get-cmake@latest
@@ -25,10 +36,16 @@ jobs:
     - name: Configure the build 
       run: cmake -S . -B build 
 
-    - name: Set up Python
-      uses: actions/setup-python@v6
+    - name: Find supported Python
+      uses: BiocPy/find-supported-python@v1
+      id: find-version
       with:
-        python-version: '3.14'
+        which: ${{ matrix.python-version }}
+
+    - name: Set up Python
+      uses: actions/setup-python@v7
+      with:
+        python-version: ${{ format('{0}{1}', steps.find-version.outputs.version, case(matrix.build-type == 'no-gil', 't', '')) }}
         cache: 'pip'
 
     - name: Turn off parallelization flags
